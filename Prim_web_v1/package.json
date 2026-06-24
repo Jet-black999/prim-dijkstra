@@ -1,0 +1,9 @@
+{
+  "name": "prim-web-v1-js",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check frontend/js/app.js"
+  }
+}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+        name="description"
+        content="Visualizador didático do algoritmo Prim-Dijkstra para árvore geradora mínima."
+    >
+    <title>Prim–Dijkstra</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+    <header class="cabecalho">
+        <div>
+            <h1>Visualizador Prim–Dijkstra</h1>
+            <p>Algoritmo de Prim–Dijkstra para construção da árvore geradora mínima</p>
+        </div>
+        <output class="status-tecnologia status-pronto">
+            JavaScript: pronto
+        </output>
+    </header>
+
+    <main class="aplicacao">
+        <nav class="barra-ferramentas" aria-label="Ferramentas do grafo">
+            <div class="grupo-ferramentas" role="group" aria-label="Modo de edição">
+                <button type="button" class="botao-modo ativo" data-modo="selecionar" title="Selecionar e mover">
+                    <span aria-hidden="true">↖</span>
+                    <span>Selecionar</span>
+                </button>
+                <button type="button" class="botao-modo" data-modo="vertice" title="Adicionar vértice">
+                    <span aria-hidden="true">●</span>
+                    <span>Vértice</span>
+                </button>
+                <button type="button" class="botao-modo" data-modo="aresta" title="Adicionar aresta">
+                    <span aria-hidden="true">━</span>
+                    <span>Aresta</span>
+                </button>
+                <button type="button" class="botao-modo perigo" data-modo="excluir" title="Excluir elemento">
+                    <span aria-hidden="true">×</span>
+                    <span>Excluir</span>
+                </button>
+            </div>
+
+            <div class="acoes-grafo">
+                <button id="botao-exemplo" type="button">Carregar exemplo</button>
+                <button id="botao-limpar" type="button" class="secundario">Limpar grafo</button>
+            </div>
+        </nav>
+
+        <section class="espaco-trabalho">
+            <div class="area-grafo-container">
+                <svg
+                    id="area-grafo"
+                    viewBox="0 0 860 540"
+                    role="img"
+                    aria-label="Área interativa do grafo"
+                ></svg>
+                <output id="mensagem-canvas" class="mensagem-canvas">
+                    Selecione uma ferramenta para editar o grafo.
+                </output>
+            </div>
+
+            <aside class="painel-controles" aria-label="Controles do algoritmo">
+                <section class="secao-controle">
+                    <h2>Configuração</h2>
+
+                    <label for="campo-peso">Peso da aresta</label>
+                    <div class="linha-edicao">
+                        <input
+                            id="campo-peso"
+                            type="number"
+                            value="1"
+                            min="-1000000"
+                            max="1000000"
+                            step="1"
+                            inputmode="numeric"
+                        >
+                        <button id="botao-alterar-peso" type="button" class="secundario" disabled>
+                            Alterar
+                        </button>
+                    </div>
+
+                    <label for="vertice-inicial">Vértice inicial</label>
+                    <select id="vertice-inicial" disabled>
+                        <option value="">Nenhum vértice</option>
+                    </select>
+
+                    <label class="controle-checkbox">
+                        <input id="recalculo-automatico" type="checkbox">
+                        <span>Recalcular após alterar peso</span>
+                    </label>
+                </section>
+
+                <button id="botao-executar" type="button" class="primario" disabled>
+                    Executar Prim–Dijkstra
+                </button>
+
+                <section class="secao-controle selecao-atual">
+                    <h2>Seleção</h2>
+                    <output id="selecao-atual">Nenhum elemento selecionado</output>
+                </section>
+            </aside>
+        </section>
+
+        <section class="painel-execucao" aria-labelledby="titulo-execucao">
+            <div class="cabecalho-execucao">
+                <div>
+                    <h2 id="titulo-execucao">Execução progressiva</h2>
+                    <output id="contador-passos">Nenhuma execução iniciada</output>
+                </div>
+
+                <div class="controles-reproducao" role="group" aria-label="Controles da execução">
+                    <button id="botao-reiniciar" type="button" title="Reiniciar execução" disabled>↺</button>
+                    <button id="botao-anterior" type="button" title="Passo anterior" disabled>←</button>
+                    <button id="botao-reproduzir" type="button" title="Reproduzir ou pausar" disabled>▶</button>
+                    <button id="botao-proximo" type="button" title="Próximo passo" disabled>→</button>
+                    <button id="botao-resultado" type="button" title="Ir ao resultado final" disabled>⇥</button>
+                    <label for="velocidade-execucao" class="rotulo-velocidade">Velocidade</label>
+                    <select id="velocidade-execucao" disabled>
+                        <option value="lenta">Lenta</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="rapida">Rápida</option>
+                    </select>
+                </div>
+            </div>
+
+            <article class="passo-atual">
+                <span id="tipo-passo">Aguardando</span>
+                <p id="descricao-passo">
+                    Execute o algoritmo para acompanhar as decisões.
+                </p>
+            </article>
+
+            <div class="detalhes-execucao">
+                <div class="tabela-vetores-container">
+                    <h3>Estado dos vetores</h3>
+                    <div class="rolagem-tabela">
+                        <table id="tabela-vetores">
+                            <tbody>
+                                <tr><th>Vértice</th><td>—</td></tr>
+                                <tr><th>Chave</th><td>—</td></tr>
+                                <tr><th>Pai</th><td>—</td></tr>
+                                <tr><th>Na árvore</th><td>—</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="custo-parcial">
+                        Custo parcial: <strong id="custo-parcial">0</strong>
+                    </p>
+                </div>
+
+                <div class="historico-container">
+                    <h3>Histórico da execução</h3>
+                    <ol id="historico-execucao" class="historico-execucao"></ol>
+                </div>
+            </div>
+        </section>
+
+        <section class="painel-resultado" aria-labelledby="titulo-resultado">
+            <div class="cabecalho-resultado">
+                <div>
+                    <h2 id="titulo-resultado">Resultado final</h2>
+                    <output id="status-resultado">Aguardando execução</output>
+                </div>
+                <div class="custo-total">
+                    <span>Custo total</span>
+                    <strong id="valor-custo">—</strong>
+                </div>
+            </div>
+
+            <div class="metricas">
+                <div>
+                    <span>Vértices</span>
+                    <strong id="quantidade-vertices">0</strong>
+                </div>
+                <div>
+                    <span>Arestas</span>
+                    <strong id="quantidade-arestas">0</strong>
+                </div>
+                <div>
+                    <span>Na árvore</span>
+                    <strong id="quantidade-selecionadas">0</strong>
+                </div>
+            </div>
+
+            <div class="resultado-conteudo">
+                <ol id="lista-arestas-resultado" class="lista-resultado"></ol>
+                <dl class="tecnologias">
+                    <div><dt>Algoritmo</dt><dd>Prim–Dijkstra</dd></div>
+                    <div><dt>Execução</dt><dd>JavaScript ES6</dd></div>
+                    <div><dt>Visualização</dt><dd>SVG</dd></div>
+                </dl>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+</body>
+</html>
